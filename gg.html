@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QuickDesk - Auth Portal</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #2a1d56, #44268c);
+      --card-gradient: linear-gradient(145deg, #5332a8, #3c227e);
+      --text-color: #e3dfff;
+      --input-bg: rgba(255, 255, 255, 0.08);
+      --input-color: #fff;
+      --btn-bg: linear-gradient(145deg, #b68aff, #8f5eff);
+      --btn-color: #1c103d;
+      --form-hover: scale(1.02);
+      --circle-opacity: 0.35;
+    }
+
+    body.light {
+      --bg-gradient: linear-gradient(135deg, #f0f0ff, #e0e4ff);
+      --card-gradient: linear-gradient(145deg, #ffffff, #dee3ff);
+      --text-color: #1c103d;
+      --input-bg: rgba(0, 0, 0, 0.05);
+      --input-color: #1c103d;
+      --btn-bg: linear-gradient(145deg, #7d5fff, #a18aff);
+      --btn-color: #ffffff;
+      --form-hover: scale(1.01);
+      --circle-opacity: 0.15;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: var(--bg-gradient);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-color);
+      overflow: hidden;
+      transition: background 0.4s ease;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 15px;
+      right: 20px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      z-index: 999;
+      background: transparent;
+      border: none;
+      color: var(--text-color);
+      transition: color 0.3s ease;
+    }
+
+    .form-container {
+      width: 420px;
+      padding: 2rem;
+      border-radius: 20px;
+      background: var(--card-gradient);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6),
+        inset 0 4px 8px rgba(255, 255, 255, 0.05),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.1);
+      transform: perspective(1000px) rotateX(3deg);
+      transition: 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-container:hover {
+      transform: perspective(1000px) rotateX(0deg) var(--form-hover);
+    }
+
+    .form-header {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      font-weight: bold;
+    }
+
+    .form-toggle {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .form-toggle button {
+      background: transparent;
+      border: 2px solid #a18aff;
+      color: inherit;
+      padding: 0.5rem 1rem;
+      margin: 0 5px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .form-toggle button.active {
+      background: #a18aff;
+      color: #1c103d;
+      font-weight: bold;
+    }
+
+    form {
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      position: absolute;
+      width: 100%;
+    }
+
+    form.active {
+      display: flex;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      position: relative;
+      z-index: 1;
+    }
+
+    input, select {
+      margin: 0.5rem 0;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: var(--input-bg);
+      color: var(--input-color);
+      box-shadow:
+        inset 2px 2px 4px rgba(0, 0, 0, 0.3),
+        inset -2px -2px 4px rgba(255, 255, 255, 0.1);
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #c7bfff;
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 16px 16px;
+    }
+
+    option {
+      color: #1c103d;
+      background: #dabfff;
+    }
+
+    .btn-submit {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.4);
+    }
+
+    .btn-submit:hover {
+      transform: scale(1.02);
+    }
+
+    .link-section {
+      text-align: right;
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+    }
+
+    .link-section a, .back-link a {
+      color: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .bg-circles {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: var(--circle-opacity);
+      animation: floatCircle 12s infinite linear alternate;
+      will-change: transform;
+    }
+
+    .bg-circle1 {
+      width: 220px; height: 220px;
+      left: 8vw; top: 12vh;
+      background: radial-gradient(circle at 60% 40%, #a18aff 60%, #44268c 100%);
+      animation-delay: 0s;
+    }
+
+    .bg-circle2 {
+      width: 160px; height: 160px;
+      right: 10vw; top: 60vh;
+      background: radial-gradient(circle at 30% 70%, #dabfff 70%, #5332a8 100%);
+      animation-delay: 2s;
+    }
+
+    .bg-circle3 {
+      width: 120px; height: 120px;
+      left: 60vw; top: 70vh;
+      background: radial-gradient(circle at 50% 50%, #8f5eff 60%, #3c227e 100%);
+      animation-delay: 4s;
+    }
+
+    @keyframes floatCircle {
+      0% { transform: translateY(0px) translateX(0px); }
+      100% { transform: translateY(-30px) translateX(20px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 🔘 Theme Toggle -->
+  <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+
+  <div class="form-container">
+    <div class="form-header">QuickDesk</div>
+    <div class="form-toggle">
+      <button id="loginBtn" class="active">Login</button>
+      <button id="registerBtn">Register</button>
+    </div>
+
+    <form id="loginForm" class="active">
+      <input type="text" placeholder="Username" required />
+      <input type="email" placeholder="Email" required />
+      <input type="password" placeholder="Password" required />
+      <select required>
+        <option value="">Select Role</option>
+        <option value="end_user">End User</option>
+        <option value="agent">Support Agent</option>
+        <option value="admin">Admin</option>
+      </select>
+      <div class="link-section"><a onclick="switchForm('forgot')">Forgot Password?</a></div>
+      <input type="submit" value="Login" class="btn-submit" />
+    </form>
+
+    <form id="registerForm">
+      <input type="text" placeholder="Username" required />
+      <input type="email" placeholder="Email" required />
+      <input type="password" placeholder="Password" required />
+      <input type="password" placeholder="Confirm Password" required />
+      <select required>
+        <option value="">Select Role</option>
+        <option value="end_user">End User</option>
+        <option value="agent">Support Agent</option>
+        <option value="admin">Admin</option>
+      </select>
+      <input type="submit" value="Register" class="btn-submit" />
+    </form>
+
+    <form id="forgotForm">
+      <input type="email" placeholder="Enter your email" required />
+      <input type="submit" value="Send Reset Link" class="btn-submit" />
+      <div class="back-link"><a onclick="switchForm('login')">← Back to Login</a></div>
+    </form>
+  </div>
+
+  <div class="bg-circles">
+    <div class="bg-circle bg-circle1"></div>
+    <div class="bg-circle bg-circle2"></div>
+    <div class="bg-circle bg-circle3"></div>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const forgotForm = document.getElementById('forgotForm');
+
+    const allForms = [loginForm, registerForm, forgotForm];
+    const allButtons = [loginBtn, registerBtn];
+
+    function switchForm(type) {
+      allForms.forEach(f => f.classList.remove('active'));
+      allButtons.forEach(b => b.classList.remove('active'));
+
+      if (type === 'login') {
+        loginForm.classList.add('active');
+        loginBtn.classList.add('active');
+      } else if (type === 'register') {
+        registerForm.classList.add('active');
+        registerBtn.classList.add('active');
+      } else if (type === 'forgot') {
+        forgotForm.classList.add('active');
+      }
+    }
+
+    loginBtn.onclick = () => switchForm('login');
+    registerBtn.onclick = () => switchForm('register');
+
+    // Theme Toggle Logic
+    const themeBtn = document.getElementById('themeBtn');
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      themeBtn.textContent = isLight ? '☀' : '🌙';
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+
+    // On load, apply saved theme
+    window.onload = () => {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        document.body.classList.add('light');
+        themeBtn.textContent = '☀';
+      }
+    };
+  </script>
+</body>
+</html>
